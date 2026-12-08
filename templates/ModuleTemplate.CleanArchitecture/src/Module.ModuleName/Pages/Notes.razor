@@ -5,30 +5,35 @@
   The example page of the module: the tenant's notes a page at a time (GET /api/modulename/notes), a search over title
   and body (GET /api/modulename/notes/search), and a form to add (POST), edit (PUT) and delete (DELETE ?version=) one.
   A row opens the note in the form. Replace it with your module's own pages.
+
+  In English and Arabic: every text goes through L (keys are the English texts, i18n/ar.json translates them), and the
+  layout is right-to-left ready: the shell sets the page's direction from the user's language, modulename.css uses
+  logical properties only (inline/block, start/end), and what users type is dir="auto", so an Arabic note reads
+  right-to-left inside an English page and the other way round.
 *@
 
-<PageHeader Title="Notes" />
+<PageHeader Title="@L["Notes"]" />
 
 <div class="mud-container mn-page">
   <header class="mn-header">
     <div>
       <p class="mud-typography mud-typography-body1 mn-muted">
-        Notes of your organisation. Reading needs modulename.read, adding, editing and deleting modulename.write.
+        @L["Notes of your organisation. Reading needs modulename.read, adding, editing and deleting modulename.write."]
       </p>
     </div>
     <form class="mn-actions" @onsubmit="SearchAsync" @onsubmit:preventDefault>
       <div class="mud-input-control mn-inline">
-        <label class="mud-input-label" for="mn-search">Search</label>
+        <label class="mud-input-label" for="mn-search">@L["Search"]</label>
         <div class="mud-input-wrapper mud-input-wrapper--dense">
-          <input id="mn-search" type="search" class="mud-input-slot" @bind="_search" placeholder="at least 2 characters" />
+          <input id="mn-search" type="search" class="mud-input-slot" dir="auto" @bind="_search" placeholder="@L["at least 2 characters"]" />
         </div>
       </div>
-      <button type="submit" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" disabled="@Busy">Search</button>
+      <button type="submit" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" disabled="@Busy">@L["Search"]</button>
       @if (_searching is not null)
       {
-        <button type="button" class="mud-button-root mud-button-text mud-button-surface mud-button-medium" @onclick="ClearSearchAsync" disabled="@Busy">Clear</button>
+        <button type="button" class="mud-button-root mud-button-text mud-button-surface mud-button-medium" @onclick="ClearSearchAsync" disabled="@Busy">@L["Clear"]</button>
       }
-      <button type="button" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" @onclick="OpenCreate" disabled="@Busy">New note</button>
+      <button type="button" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" @onclick="OpenCreate" disabled="@Busy">@L["New note"]</button>
     </form>
   </header>
 
@@ -40,33 +45,33 @@
   @if (_form is not null)
   {
     <section class="mud-paper mud-elevation-2 mn-card">
-      <h2 class="mud-typography mud-typography-h6">@(_form.Id is null ? "New note" : $"Note #{_form.Id}")</h2>
+      <h2 class="mud-typography mud-typography-h6">@(_form.Id is null ? L["New note"] : L["Note #{0}", _form.Id])</h2>
       <form class="mn-form" @onsubmit="SaveAsync" @onsubmit:preventDefault>
         <div class="mud-input-control">
-          <label class="mud-input-label" for="mn-title">Title</label>
+          <label class="mud-input-label" for="mn-title">@L["Title"]</label>
           <div class="mud-input-wrapper">
-            <input id="mn-title" class="mud-input-slot" @bind="_form.Title" required maxlength="200" />
+            <input id="mn-title" class="mud-input-slot" dir="auto" @bind="_form.Title" required maxlength="200" />
           </div>
         </div>
         <div class="mud-input-control">
-          <label class="mud-input-label" for="mn-body">Body</label>
+          <label class="mud-input-label" for="mn-body">@L["Body"]</label>
           <div class="mud-input-wrapper">
-            <textarea id="mn-body" class="mud-input-slot mn-body" rows="6" maxlength="2000" @bind="_form.Body"></textarea>
+            <textarea id="mn-body" class="mud-input-slot mn-body" dir="auto" rows="6" maxlength="2000" @bind="_form.Body"></textarea>
           </div>
           @if (_form.Id is not null)
           {
-            <div class="mud-input-helper-text">Version @_form.Version. Saving or deleting fails if someone changed it meanwhile.</div>
+            <div class="mud-input-helper-text">@L["Version {0}. Saving or deleting fails if someone changed it meanwhile.", _form.Version]</div>
           }
         </div>
         <div class="mn-row-actions">
           <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" disabled="@Busy">
-            @(_form.Id is null ? "Add" : "Save")
+            @(_form.Id is null ? L["Add"] : L["Save"])
           </button>
           @if (_form.Id is not null)
           {
-            <button type="button" class="mud-button-root mud-button-outlined mud-button-error mud-button-medium" @onclick="DeleteAsync" disabled="@Busy">Delete</button>
+            <button type="button" class="mud-button-root mud-button-outlined mud-button-error mud-button-medium" @onclick="DeleteAsync" disabled="@Busy">@L["Delete"]</button>
           }
-          <button type="button" class="mud-button-root mud-button-text mud-button-surface mud-button-medium" @onclick="() => _form = null">Cancel</button>
+          <button type="button" class="mud-button-root mud-button-text mud-button-surface mud-button-medium" @onclick="() => _form = null">@L["Cancel"]</button>
         </div>
       </form>
     </section>
@@ -75,13 +80,13 @@
   <section class="mud-paper mud-elevation-1 mn-card">
     @if (_searching is not null)
     {
-      <p class="mud-typography mud-typography-body2 mn-muted">Results for “@_searching”.</p>
+      <p class="mud-typography mud-typography-body2 mn-muted">@L["Results for “{0}”.", _searching]</p>
     }
-    <MudTailDataTable @ref="_table" Columns="Columns" OnRowClick="OpenEditAsync" EmptyText="No notes here." />
+    <MudTailDataTable @ref="_table" Columns="Columns" OnRowClick="OpenEditAsync" EmptyText="@L["No notes here."]" />
     <div class="mn-pager">
       <span class="mud-typography mud-typography-body2 mn-muted">@PagerText</span>
-      <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-small" @onclick="() => GoToAsync(_page - 1)" disabled="@(Busy || _page <= 1)">Previous</button>
-      <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-small" @onclick="() => GoToAsync(_page + 1)" disabled="@(Busy || _page >= LastPage)">Next</button>
+      <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-small" @onclick="() => GoToAsync(_page - 1)" disabled="@(Busy || _page <= 1)">@L["Previous"]</button>
+      <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-small" @onclick="() => GoToAsync(_page + 1)" disabled="@(Busy || _page >= LastPage)">@L["Next"]</button>
     </div>
   </section>
 </div>
@@ -97,12 +102,12 @@
     public string? Body { get; set; }
   }
 
-  private static readonly IReadOnlyList<object> Columns =
+  private IReadOnlyList<object> Columns =>
   [
     new { key = "id", title = "#", type = "number", width = "80px" },
-    new { key = "title", title = "Title" },
-    new { key = "body", title = "Body" },
-    new { key = "updated", title = "Updated", width = "170px" },
+    new { key = "title", title = L["Title"].Value },
+    new { key = "body", title = L["Body"].Value },
+    new { key = "updated", title = L["Updated"].Value, width = "170px" },
   ];
 
   private MudTailDataTable? _table;
@@ -114,7 +119,7 @@
 
   private int LastPage => Math.Max(1, (_total + PageSize - 1) / PageSize);
 
-  private string PagerText => _total == 0 ? "" : $"Page {_page} of {LastPage} ({_total} notes)";
+  private string PagerText => _total == 0 ? "" : L["Page {0} of {1} ({2} notes)", _page, LastPage, _total];
 
   protected override async Task OnAfterRenderAsync(bool firstRender)
   {
@@ -155,7 +160,7 @@
     var text = _search.Trim();
     if (text.Length < 2)
     {
-      await MudTail.ToastAsync("Type at least 2 characters to search.", "warning");
+      await MudTail.ToastAsync(L["Type at least 2 characters to search."], "warning");
       return;
     }
     _searching = text;
@@ -193,12 +198,12 @@
       if (form.Id is int id)
       {
         await Api.EditNoteAsync(id, new NoteEdit { Version = form.Version, Title = form.Title.Trim(), Body = body });
-        await MudTail.ToastAsync($"Note #{id} saved.", "success");
+        await MudTail.ToastAsync(L["Note #{0} saved.", id], "success");
       }
       else
       {
         var created = await Api.CreateNoteAsync(new NewNote { Title = form.Title.Trim(), Body = body });
-        await MudTail.ToastAsync($"Note #{created.Id} added.", "success");
+        await MudTail.ToastAsync(L["Note #{0} added.", created.Id], "success");
       }
       _form = null;
     }, then: LoadAsync);
@@ -211,7 +216,7 @@
     await RunAsync(async () =>
     {
       await Api.DeleteNoteAsync(id, version);
-      await MudTail.ToastAsync($"Note #{id} deleted.", "success");
+      await MudTail.ToastAsync(L["Note #{0} deleted.", id], "success");
       _form = null;
     }, then: LoadAsync);
   }

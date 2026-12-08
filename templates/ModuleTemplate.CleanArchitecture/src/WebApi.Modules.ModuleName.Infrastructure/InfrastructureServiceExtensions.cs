@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using soft.square.net.WebApi.Data;
+using soft.square.net.WebApi.Modules.ModuleName.Core;
 using soft.square.net.WebApi.Modules.ModuleName.Infrastructure.Data;
 
 namespace soft.square.net.WebApi.Modules.ModuleName.Infrastructure;
@@ -18,6 +19,7 @@ public static class InfrastructureServiceExtensions
     {
         services.AddTenantDbContext<ModuleNameDbContext>();
         services.AddIntegrationEvents<ModuleNameDbContext>(o => o.Source = "modulename");
+        services.AddScoped<IPackTransaction, PackTransaction>(); // a configuration pack's part, all or nothing
         return services;
     }
 }

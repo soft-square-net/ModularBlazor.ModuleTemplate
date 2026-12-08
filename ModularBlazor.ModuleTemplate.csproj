@@ -10,7 +10,7 @@
   <PropertyGroup>
     <PackageType>Template</PackageType>
     <PackageId>soft.square.net.ModularBlazor.ModuleTemplate</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Title>ModularBlazor module templates</Title>
     <Authors>soft-square-net</Authors>
     <Description>dotnet new templates for ModularBlazor runtime modules: platform-module-ca (Clean Architecture: Core, UseCases, Infrastructure, Web).</Description>

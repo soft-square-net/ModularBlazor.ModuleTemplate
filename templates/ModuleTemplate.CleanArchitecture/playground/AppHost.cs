@@ -1,8 +1,11 @@
 // ModuleName playground: a small platform with this repo's module in it, for local development. Two loops:
 //
 //   dev (default, launch profile "dev"): the WebApi loads the module, and its client parts, straight from their build
-//     output (Modules:Local and ClientModules:Local, Development only). Change code, rebuild, restart the "webapi" resource in the dashboard (or F5 again): the new
-//     build is installed and active, with no packing or uploading.
+//     output (Modules:Local and ClientModules:Local, Development only). Save a file: the "watch-server" and
+//     "watch-client" resources (dotnet watch build, from the Module SDK's AddModuleWatch) rebuild it, the WebApi swaps
+//     the new server build in without a restart and the open page reloads the client parts in place. With
+//     Playground:Watch=false (dotnet run ... -- --Playground:Watch=false) there are no watchers: build in the IDE and
+//     the same swap happens.
 //   install (launch profile "install"): the platform starts without the module, as in production. Every build zips
 //     the module to playground/out/modulename.zip and copies its client parts to playground/out/client; upload the zip on
 //     the client's Host Modules page (http://localhost:5070, sign in as the dev platform admin) and activate it, then
@@ -87,6 +90,10 @@ if (mode == "dev")
     webApi.WithEnvironment("Modules__Local__modulename", Metadata("ModuleOutput"))
         .WithEnvironment(ClientLocal + "WebApi.Modules.ModuleName.Client", Metadata("ApiClientOutput"))
         .WithEnvironment(ClientLocal + "Module.ModuleName", Metadata("UiOutput"));
+
+    // Rebuild on save: one "dotnet watch build" resource per ModuleWatch item of the project file (watch-server,
+    // watch-client), started once the WebApi runs. Playground:Watch=false adds none.
+    builder.AddModuleWatch(webApi);
 }
 
 builder.AddProject<Projects.ModularBlazor_BlzWebClient>("blzwebclient", launchProfileName: null)

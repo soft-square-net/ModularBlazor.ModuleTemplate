@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
+using Microsoft.Extensions.Localization;
 using soft.square.net.ModularBlazor.Abstractions;
 using soft.square.net.ModularBlazor.Abstractions.MudTail;
 using soft.square.net.WebApi.Modules.ModuleName.Client;
@@ -8,13 +9,22 @@ namespace soft.square.net.Module.ModuleName;
 
 /// <summary>
 /// What every page of this module shares: the API client on the host's "WebApi" HttpClient (the gateway, with the
-/// access token), one-call-at-a-time state and readable error messages.
+/// access token), one-call-at-a-time state, readable error messages and the module's texts (<see cref="L"/>).
 /// </summary>
 public abstract class ModuleNamePageBase : ComponentBase
 {
     [Inject] protected IHttpClientFactory HttpClients { get; set; } = default!;
     [Inject] protected MudTailRuntime MudTail { get; set; } = default!;
     [Inject] protected NavigationManager Nav { get; set; } = default!;
+    [Inject] protected IStringLocalizerFactory Texts { get; set; } = default!;
+
+    private IStringLocalizer? _l;
+
+    /// <summary>
+    /// This module's texts: its embedded i18n/{culture}.json (ar.json, en.json), found by the host's localizer in the
+    /// user's language. The keys are the English texts, so a missing translation shows English, never a key.
+    /// </summary>
+    protected IStringLocalizer L => _l ??= Texts.Create(GetType());
 
     /// <summary>The module's routes (/api/modulename/...) reach the pool that runs the module through the gateway.</summary>
     protected ModuleNameClient Api => new(HttpClients.CreateClient(HttpClientNames.WebApi));
@@ -54,17 +64,17 @@ public abstract class ModuleNamePageBase : ComponentBase
         return true;
     }
 
-    protected static string Describe(Exception ex) => ex switch
+    protected string Describe(Exception ex) => ex switch
     {
         ModuleNameApiException { StatusCode: 400 } api when Mentions(api, "tenant") =>
-            "400: no tenant. Notes belong to a tenant: sign in to one (your organisation) to use them.",
-        ModuleNameApiException { StatusCode: 401 } => "401: the gateway did not accept the access token. Sign in again.",
+            L["400: no tenant. Notes belong to a tenant: sign in to one (your organisation) to use them."],
+        ModuleNameApiException { StatusCode: 401 } => L["401: the gateway did not accept the access token. Sign in again."],
         ModuleNameApiException { StatusCode: 403 } api =>
-            $"403: {ProblemDetail(api) ?? "your account lacks the permission for this (modulename.* in this tenant)."}",
-        ModuleNameApiException { StatusCode: 404 } api => $"404: {ProblemDetail(api) ?? "not found."}",
-        ModuleNameApiException { StatusCode: 409 } api => $"409: {ProblemDetail(api) ?? "someone changed it meanwhile. Reload and try again."}",
+            $"403: {ProblemDetail(api) ?? L["your account lacks the permission for this (modulename.* in this tenant)."]}",
+        ModuleNameApiException { StatusCode: 404 } api => $"404: {ProblemDetail(api) ?? L["not found."]}",
+        ModuleNameApiException { StatusCode: 409 } api => $"409: {ProblemDetail(api) ?? L["someone changed it meanwhile. Reload and try again."]}",
         ModuleNameApiException api => $"{api.StatusCode}: {ProblemDetail(api) ?? FirstLine(api.Response) ?? FirstLine(api.Message)}",
-        HttpRequestException http => $"The gateway is not reachable ({http.Message}).",
+        HttpRequestException http => L["The gateway is not reachable ({0}).", http.Message],
         _ => ex.Message,
     };
 

@@ -1,9 +1,11 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using soft.square.net.WebApi.Contracts.Messaging;
+using soft.square.net.WebApi.Contracts.Packs;
 using soft.square.net.WebApi.Modules.ModuleName.Infrastructure;
 using soft.square.net.WebApi.Modules.ModuleName.UseCases;
 using soft.square.net.WebApi.Modules.ModuleName.UseCases.Notes.Events;
+using soft.square.net.WebApi.Modules.ModuleName.UseCases.Packs;
 
 namespace soft.square.net.WebApi.Modules.ModuleName.Web.Configurations;
 
@@ -22,6 +24,9 @@ public static class ServiceConfigs
 
         // Integration event handlers, by event type pattern; the same patterns are the manifest's Subscriptions.
         services.AddIntegrationHandler<NoteEditedLiveHandler>(ModuleNameEvents.AnyNoteEvent);
+
+        // Configuration packs: this module's notes (the manifest declares the provider).
+        services.AddScoped<IConfigurationPackContributor, NotePackContributor>();
 
         services.AddMediatorSourceGen();
         return services;

@@ -1,4 +1,7 @@
 <Project Sdk="Aspire.AppHost.Sdk/13.6.4">
+  <!-- The Module SDK in its Playground kind (the default for an Aspire app host): watch reload only, no references.
+       Its version comes from global.json, like the module's other projects. -->
+  <Sdk Name="soft.square.net.ModularBlazor.Module.Sdk" />
 
   <!--
     ModuleName playground: a small platform (PostgreSQL, identity, one WebApi, the Blazor client) with this repo's
@@ -34,6 +37,14 @@
     <ProjectReference Include="$(ModuleProject)" IsAspireProjectResource="false" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\src\WebApi.Modules.ModuleName.Client\WebApi.Modules.ModuleName.Client.csproj" IsAspireProjectResource="false" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\src\Module.ModuleName\Module.ModuleName.csproj" IsAspireProjectResource="false" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Dev loop: "dotnet watch build" on save (builder.AddModuleWatch(webApi) in AppHost.cs). The entry project (server)
+         and the UI project (client, which builds the API client too): two projects that share no project, so the two
+         builds never write the same files. -->
+    <ModuleWatch Include="$(ModuleProject)" Name="watch-server" />
+    <ModuleWatch Include="..\src\Module.ModuleName\Module.ModuleName.csproj" Name="watch-client" />
   </ItemGroup>
 
   <ItemGroup>
