@@ -49,3 +49,57 @@ jobs:
         with:
           name: template-package
           path: artifacts/*.nupkg
+
+  # The generated module's own OpenAPI workflow (templates/.../.github/workflows/openapi.yml), run on a module made from
+  # the package: its committed src/openapi/<id>.json must be what the Platform release in global.json exports.
+  openapi:
+    runs-on: windows-latest
+    env:
+      GITHUB_PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      # The exported document has LF line endings, like the committed one: keep the checkout byte for byte.
+      - run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Create a module from the package
+        id: module
+        run: |
+          dotnet pack ModularBlazor.ModuleTemplate.csproj -c Release -o artifacts
+          dotnet new install (Get-ChildItem artifacts/*.nupkg).FullName
+          $module = Join-Path $env:RUNNER_TEMP 'Module.Billing'
+          dotnet new platform-module-ca -n Billing -o $module
+          $sdk = (Get-Content (Join-Path $module global.json) -Raw | ConvertFrom-Json).'msbuild-sdks'.'soft.square.net.ModularBlazor.Module.Sdk'
+          "path=$module" >> $env:GITHUB_OUTPUT
+          "tag=v$sdk" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/checkout@v4
+        with:
+          repository: soft-square-net/ModularBlazor.Platform
+          ref: ${{ steps.module.outputs.tag }}
+          path: .platform
+
+      - name: Export the OpenAPI document and compare
+        run: |
+          $module = '${{ steps.module.outputs.path }}'
+          $exported = Join-Path $env:RUNNER_TEMP 'billing.exported.json'
+          ./.platform/src/WebApi/scripts/Export-ModuleOpenApi.ps1 -Project (Join-Path $module 'src/WebApi.Modules.Billing.Web') `
+            -ModuleId billing -Output $exported
+          git diff --no-index --stat --exit-code -- (Join-Path $module 'src/openapi/billing.json') $exported
+          if ($LASTEXITCODE -ne 0) {
+            git diff --no-index -- (Join-Path $module 'src/openapi/billing.json') $exported | Select-Object -First 200
+            Write-Host "::error::The template's src/openapi/modulename.json is not what the platform exports. Export it again (the template's README, Building) and commit it."
+            exit 1
+          }

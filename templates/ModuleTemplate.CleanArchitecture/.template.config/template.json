@@ -4,7 +4,7 @@
   "classifications": [ "ModularBlazor", "Module", "Clean Architecture", "Web", "API" ],
   "identity": "soft.square.net.ModularBlazor.ModuleTemplate.CleanArchitecture",
   "name": "ModularBlazor runtime module (Clean Architecture)",
-  "description": "A ModularBlazor runtime module in Ardalis Clean Architecture layers (Core, UseCases, Infrastructure, Web), with a Note example (add, edit, delete, get, list, search), unit and integration tests, and an Aspire playground.",
+  "description": "A ModularBlazor runtime module in Ardalis Clean Architecture layers (Core, UseCases, Infrastructure, Web), with a Note example (add, edit, delete, get, list, search), a configuration packs contributor, a Blazor UI in English and Arabic with a Content Designer studio pane (IStudioHandles), unit, integration and bUnit tests with golden files, an OpenAPI drift check, and an Aspire playground with watch reload.",
   "shortName": "platform-module-ca",
   "tags": {
     "language": "C#",

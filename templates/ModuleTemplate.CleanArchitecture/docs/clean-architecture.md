@@ -29,8 +29,9 @@ src/
     Notes/                                   one endpoint class per route (REPR)
     Extensions/                              ResultExtensions (Result -> HTTP), ModuleNameProblemsFilter
 tests/
-  WebApi.Modules.ModuleName.UnitTests/       Core rules; UseCases handlers with NSubstitute
+  WebApi.Modules.ModuleName.UnitTests/       Core rules; UseCases handlers (and the packs contributor) with NSubstitute
   WebApi.Modules.ModuleName.IntegrationTests/ the DbContext, mapping and specifications on SQLite
+  Module.ModuleName.Tests/                   the Blazor client module with bUnit, and golden files of its markup
 ```
 
 | Layer | Holds | Knows about |
@@ -93,8 +94,9 @@ A new action on notes, say "pin":
 5. **Client**: export the OpenAPI document again (README, "Building") and build: `ModuleNameClient` gains
    `PinNoteAsync`. Use it from a page in `Module.ModuleName` (pages inherit `ModuleNamePageBase`: `Api`, `RunAsync`,
    readable errors).
+   Its texts go through `L["..."]` (English keys), with the Arabic in `Module.ModuleName/i18n/ar.json`.
 6. **Tests**: the rule in `UnitTests/Core`, the handler in `UnitTests/UseCases`, a new mapping or specification in
-   `IntegrationTests`.
+   `IntegrationTests`, a page or panel in `Module.ModuleName.Tests` (bUnit; `Golden.Match` for its markup).
 
 A new aggregate gets its own `<Name>Aggregate` folder in Core, a resource folder in UseCases and in Web, a `DbSet`
 and a configuration in Infrastructure, and a migration.
@@ -104,6 +106,6 @@ several handlers share are registered in `ServiceConfigs`.
 
 ## Replacing the example
 
-Delete `Core/NoteAggregate`, `UseCases/Notes`, `Web/Notes`, `Infrastructure/Data/Config/NoteConfiguration.cs`, the
-`Notes` DbSet, the migrations and the note tests; add your aggregate the way the notes are built, update the
+Delete `Core/NoteAggregate`, `UseCases/Notes`, `UseCases/Packs` (or make it carry your own configuration),
+`Web/Notes`, `Infrastructure/Data/Config/NoteConfiguration.cs`, the `Notes` DbSet, the migrations and the note tests; add your aggregate the way the notes are built, update the
 permissions, the manifest's description and settings, and add an initial migration per provider.

@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using soft.square.net.WebApi.Contracts;
+using soft.square.net.WebApi.Contracts.Providers;
+using soft.square.net.WebApi.Modules.ModuleName.UseCases.Packs;
 using soft.square.net.WebApi.Modules.ModuleName.Web.Configurations;
 
 namespace soft.square.net.WebApi.Modules.ModuleName.Web;
@@ -21,7 +23,9 @@ public sealed class ModuleNameModule : IRuntimeModule
         // Integration event patterns this module handles: the host binds the module's queue to them at install.
         Subscriptions = ModuleNameEvents.Subscriptions,
         // Live topic kinds (modulename:note:{id}) and the permission a browser needs to subscribe to one.
-        LiveTopics = ModuleNameEvents.LiveTopicKinds
+        LiveTopics = ModuleNameEvents.LiveTopicKinds,
+        // Notes in configuration packs (the key is the module id); ServiceConfigs registers the contributor.
+        Providers = [new ModuleProvider(ProviderContracts.ConfigurationPack, NotePackContributor.ModuleKey)]
     };
 
     public void ConfigureServices(IServiceCollection services, IConfiguration settings) => services.AddServiceConfigs(settings);

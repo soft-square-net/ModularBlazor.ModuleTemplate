@@ -33,3 +33,20 @@ public sealed class NoteSearchSpec : Specification<Note>
             .AsNoTracking();
     }
 }
+
+/// <summary>The notes with one of these titles (exactly), tracked, oldest first: a configuration pack names notes by title.</summary>
+public sealed class NotesByTitleSpec : Specification<Note>
+{
+    public NotesByTitleSpec(IReadOnlyCollection<string> titles) =>
+        Query.Where(n => titles.Contains(n.Title)).OrderBy(n => n.Id);
+}
+
+/// <summary>Every note's title, untracked, in title order: what a configuration pack can take.</summary>
+public sealed class NoteTitlesSpec : Specification<Note, string>
+{
+    public NoteTitlesSpec()
+    {
+        Query.OrderBy(n => n.Title).AsNoTracking();
+        Query.Select(n => n.Title);
+    }
+}
