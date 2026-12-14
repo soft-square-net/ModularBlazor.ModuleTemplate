@@ -100,3 +100,16 @@ the open page reloads the client part, with no restart, packing or uploading. Se
 
 Trunk-based: `main` always produces an installable bundle; short-lived `feat/...` and `fix/...` branches; a release
 is a tag such as `v1.2.0`.
+
+## ERP modules
+
+ERP modules are named `ModularBlazor.Module.ERP.<Name>`. From a checkout of this repository:
+
+```powershell
+./scripts/New-ErpModule.ps1 -Name Finance -Output ../ModularBlazor.Module.ERP.Finance
+```
+
+It creates a `platform-module-ca` module and renames it: projects, assemblies and namespaces
+`ModularBlazor.Module.ERP.Finance.{Core,UseCases,Infrastructure,Web,Client,Admin}` (`Admin` is the Blazor client
+module), module id, routes, permissions and events `erp-finance`, and database schema `erp_finance`. Your installed
+templates are not touched.
