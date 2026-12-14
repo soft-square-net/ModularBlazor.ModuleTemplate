@@ -113,3 +113,9 @@ It creates a `platform-module-ca` module and renames it: projects, assemblies an
 `ModularBlazor.Module.ERP.Finance.{Core,UseCases,Infrastructure,Web,Client,Admin}` (`Admin` is the Blazor client
 module), module id, routes, permissions and events `erp-finance`, and database schema `erp_finance`. Your installed
 templates are not touched.
+
+An ERP module also gets:
+
+- `ModularBlazor.Module.ERP.BuildingBlocks` (money, document numbers, posting messages) in its Core project, restored
+  from the soft-square-net feed with the same `GITHUB_PACKAGES_TOKEN` as the platform's packages.
+- Integration tests on a real PostgreSQL, built by the module's migrations. They need Docker.
