@@ -45,6 +45,16 @@ jobs:
         working-directory: ${{ runner.temp }}/Module.Billing
         run: dotnet test ModularBlazor.Module.Billing.slnx -c Release --no-build
 
+      # The ERP variant: the same template, renamed by the script.
+      - name: Create, build and test an ERP module
+        shell: pwsh
+        run: |
+          $module = Join-Path $env:RUNNER_TEMP 'ModularBlazor.Module.ERP.Finance'
+          ./scripts/New-ErpModule.ps1 -Name Finance -Output $module
+          dotnet build (Join-Path $module 'ModularBlazor.Module.ERP.Finance.slnx') -c Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet test (Join-Path $module 'ModularBlazor.Module.ERP.Finance.slnx') -c Release --no-build
+
       - uses: actions/upload-artifact@v4
         with:
           name: template-package
