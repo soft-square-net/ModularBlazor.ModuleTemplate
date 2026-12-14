@@ -13,6 +13,10 @@
 
   <Name>.Admin is the Blazor client module (the template's Module.<Name>).
 
+  Two things are added that ERP modules need: Core references ModularBlazor.Module.ERP.BuildingBlocks (money, document
+  numbers, posting messages) from the soft-square-net feed, and the integration tests also run on a real PostgreSQL in
+  a container (scripts/erp; they need Docker).
+
 .EXAMPLE
   ./scripts/New-ErpModule.ps1 -Name Finance -Output ../ModularBlazor.Module.ERP.Finance
 #>
@@ -32,6 +36,9 @@ $schema = "erp_$($Name.ToLowerInvariant())"
 if (-not $Output) { $Output = Join-Path (Get-Location) $full }
 $Output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)
 if ((Test-Path $Output) -and (Get-ChildItem -Force $Output)) { throw "The output folder is not empty: $Output" }
+
+$buildingBlocksVersion = '0.1.0'
+$testcontainersVersion = '4.17.0'
 
 # A name the template cannot produce by itself, so every occurrence in its output is the module's name.
 $mark = 'Zzerpzz'
@@ -91,6 +98,33 @@ try {
         $target = Join-Path $Output ((Rename-Text $relative).Replace($lower, $id))
         New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
         [IO.File]::WriteAllText($target, $text, [Text.UTF8Encoding]::new($bom))
+    }
+
+    # Adds text after an anchor in a generated file; a template that no longer has the anchor fails here, not later.
+    function Add-After([string] $relative, [string] $anchor, [string] $addition) {
+        $path = Join-Path $Output $relative
+        $text = [IO.File]::ReadAllText($path)
+        $at = $text.IndexOf($anchor, [StringComparison]::Ordinal)
+        if ($at -lt 0) { throw "'$anchor' is not in $relative any more: update New-ErpModule.ps1." }
+        $newline = if ($text.Contains("`r`n")) { "`r`n" } else { "`n" }
+        [IO.File]::WriteAllText($path, $text.Insert($at + $anchor.Length, $newline + $addition.Replace("`n", $newline)))
+    }
+
+    $blocks = 'ModularBlazor.Module.ERP.BuildingBlocks'
+    Add-After 'NuGet.Config' '<package pattern="soft.square.net.*" />' '      <package pattern="ModularBlazor.Module.ERP.*" />'
+    Add-After "src/$full.Core/$full.Core.csproj" "</PropertyGroup>" @"
+
+  <ItemGroup>
+    <!-- Money, document numbers and the messages to Finance. The module ships its own copy. -->
+    <PackageReference Include="$blocks" Version="$buildingBlocksVersion" />
+  </ItemGroup>
+"@.Replace("`r`n", "`n")
+
+    $tests = "tests/$full.IntegrationTests"
+    Add-After "$tests/$full.IntegrationTests.csproj" '<PackageReference Include="soft.square.net.WebApi.Data" Version="$(ModularBlazorPlatformVersion)" />' "    <PackageReference Include=`"Testcontainers.PostgreSql`" Version=`"$testcontainersVersion`" />"
+    foreach ($file in Get-ChildItem (Join-Path $PSScriptRoot 'erp/tests/IntegrationTests/Data') -File) {
+        $text = [IO.File]::ReadAllText($file.FullName).Replace('ModuleName', $Name)
+        [IO.File]::WriteAllText((Join-Path $Output "$tests/Data/$($file.Name)"), $text, [Text.UTF8Encoding]::new($false))
     }
 }
 finally {
